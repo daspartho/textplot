@@ -2,3 +2,23 @@
 name = "textplot"
 version = "0.1.0"
 edition = "2021"
+description = "beautiful text plots for terminals."
+repository = "https://github.com/daspartho/textplot"
+
+[dependencies]
+clap = { version = "4", features = ["derive"], optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+
+[features]
+default = ["cli"]
+cli = ["clap", "serde", "serde_json"]
+
+[lib]
+name = "textplot"
+path = "src/lib.rs"
+
+[[bin]]
+name = "textplot"
+path = "src/main.rs"
+required-features = ["cli"]

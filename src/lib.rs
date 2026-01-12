@@ -1,6 +1,6 @@
 //! # textplot
 //!
-//! minimal, beautiful text plots for terminals.
+//! beautiful text plots for terminals.
 //!
 //! ## philosophy
 //!
