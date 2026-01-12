@@ -6,7 +6,6 @@
 //!
 //! - **primitives, not frameworks** — simple functions that return strings
 //! - **composable** — combine with your own formatting, or use raw constants
-//! - **no dependencies** — just rust stdlib
 //!
 //! ## quick start
 //!
