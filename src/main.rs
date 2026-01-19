@@ -18,11 +18,13 @@ enum Command {
     /// input: [["label", value], ...]
     #[command(after_help = r#"example:
   echo '[["alpha", 42], ["beta", 27]]' | textplot bar
-      alpha  ████████████████████  42.0
-       beta  ████████████▊         27.0"#)]
+      alpha  ████████████████████       42
+       beta  ████████████▊              27"#)]
     Bar {
         #[arg(short, long)]
         width: Option<usize>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 
     /// ranked list with delta from baseline.
@@ -36,6 +38,8 @@ enum Command {
         baseline: f64,
         #[arg(short, long)]
         width: Option<usize>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 
     /// diverging bar — negative left, positive right.
@@ -47,6 +51,8 @@ enum Command {
     Diverge {
         #[arg(short, long)]
         width: Option<usize>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 
     /// butterfly chart — two values per row, facing each other.
@@ -60,6 +66,8 @@ enum Command {
         labels: Option<String>,
         #[arg(short, long)]
         width: Option<usize>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 
     /// stacked bar — composition breakdown.
@@ -73,20 +81,24 @@ enum Command {
         legend: Option<String>,
         #[arg(short, long)]
         width: Option<usize>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 
     /// dot plot — values on a scale.
     /// input: [["label", value], ...]
     #[command(after_help = r#"example:
   echo '[["mistral", 42], ["alpha", 22]]' | textplot dot
-  mistral  ·······················●····  42.0
-    alpha  ···········●················  22.0
-           22                        42"#)]
+  mistral  ·······················●····      42
+    alpha  ···········●················      22
+           22                            42"#)]
     Dot {
         #[arg(short, long)]
         range: Option<String>,
         #[arg(short, long)]
         width: Option<usize>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 
     /// box plot — distribution quartiles.
@@ -98,6 +110,8 @@ enum Command {
     Dist {
         #[arg(short, long)]
         width: Option<usize>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 
     /// sparkline — inline trend.
@@ -111,8 +125,11 @@ enum Command {
     /// input: [["label", [true, false, ...]], ...]
     #[command(after_help = r#"example:
   echo '[["qwen3-235b", [true, true, false, true, false, true, true]]]' | textplot seq
-  qwen3-235b  ■■□■□■■  5/7  71.4%"#)]
-    Seq,
+  qwen3-235b  ■■□■□■■  5/7    71%"#)]
+    Seq {
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
+    },
 
     /// braille line plot — 8x resolution.
     /// input: [value, value, ...]
@@ -126,6 +143,8 @@ enum Command {
         width: Option<usize>,
         #[arg(short = 'H', long)]
         height: Option<usize>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 
     /// 2d scatter — points with labels.
@@ -144,29 +163,36 @@ enum Command {
         width: Option<usize>,
         #[arg(short = 'H', long)]
         height: Option<usize>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 
     /// parallel bars — multiple metrics per row.
     /// input: [["label", [v1, v2, ...]], ...]
     #[command(after_help = r#"example:
-  echo '[["gpt-5.2", [43, 14, 22]]]' | textplot multi -H "win%,surv%,acc%"
+  echo '[["gpt-5.2", [43, 14, 22]]]' | textplot multi --headers "win%,surv%,acc%"
              win%     surv%    acc%
   gpt-5.2  ████░░  43%  █░░░  14%  ██░░  22%"#)]
     Multi {
-        #[arg(short = 'H', long)]
+        #[arg(long)]
         headers: Option<String>,
         #[arg(short, long)]
         width: Option<usize>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 
     /// heatmap — 2d intensity grid.
     /// input: {"data": [[v, ...], ...], "rows": [...], "cols": [...]}
     #[command(after_help = r#"example:
   echo '{"data": [[1,2,3], [4,5,6]], "rows": ["a","b"], "cols": ["x","y","z"]}' | textplot heat
-     xy z
-  a  ░░▒▒▓▓
-  b  ▓▓████"#)]
-    Heat,
+     x  y  z
+  a  ░░ ▒▒ ▒▒
+  b  ▓▓ ▓▓ ██"#)]
+    Heat {
+        #[arg(short, long)]
+        width: Option<usize>,
+    },
 
     /// table — aligned columns.
     /// input: {"headers": [...], "rows": [[...], ...]}
@@ -188,6 +214,8 @@ enum Command {
     Profile {
         #[arg(short, long)]
         width: Option<usize>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 
     /// atomic bar — the building block.
@@ -196,8 +224,8 @@ enum Command {
   echo '[50, 100]' | textplot gauge
   ██████████░░░░░░░░░░"#)]
     Gauge {
-        #[arg(short, long, default_value = "20")]
-        width: usize,
+        #[arg(short, long)]
+        width: Option<usize>,
     },
 
     /// compare two values with delta arrow.
@@ -208,6 +236,8 @@ enum Command {
     Cmp {
         #[arg(short, long)]
         labels: Option<String>,
+        #[arg(short = 'D', long, num_args = 0..=1, default_missing_value = "1")]
+        decimals: Option<usize>,
     },
 }
 
@@ -227,22 +257,27 @@ enum TripleInput {
     Array(Vec<serde_json::Value>),
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Default)]
 struct HeatInput {
+    #[serde(default)]
     data: Vec<Vec<f64>>,
     rows: Option<Vec<String>>,
     cols: Option<Vec<String>>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Default)]
 struct TableInput {
+    #[serde(default)]
     headers: Vec<String>,
+    #[serde(default)]
     rows: Vec<Vec<String>>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Default)]
 struct ProfileInput {
+    #[serde(default)]
     name: String,
+    #[serde(default)]
     metrics: Vec<Vec<serde_json::Value>>,
 }
 
@@ -266,14 +301,13 @@ fn read_stdin() -> String {
     buf
 }
 
-fn parse_label_value(input: &str) -> Vec<(String, f64)> {
+// parsers: JSON -> owned data
+fn parse_labeled(input: &str) -> Vec<(String, f64)> {
     let data: Vec<LabelValue> = serde_json::from_str(input).unwrap_or_default();
     data.into_iter().filter_map(|lv| match lv {
         LabelValue::Tuple(l, v) => Some((l, v)),
         LabelValue::Array(arr) if arr.len() >= 2 => {
-            let l = arr[0].as_str().map(String::from)?;
-            let v = arr[1].as_f64()?;
-            Some((l, v))
+            Some((arr[0].as_str()?.into(), arr[1].as_f64()?))
         }
         _ => None,
     }).collect()
@@ -284,35 +318,49 @@ fn parse_triple(input: &str) -> Vec<(String, f64, f64)> {
     data.into_iter().filter_map(|t| match t {
         TripleInput::Tuple(l, a, b) => Some((l, a, b)),
         TripleInput::Array(arr) if arr.len() >= 3 => {
-            let l = arr[0].as_str().map(String::from)?;
-            let a = arr[1].as_f64()?;
-            let b = arr[2].as_f64()?;
-            Some((l, a, b))
+            Some((arr[0].as_str()?.into(), arr[1].as_f64()?, arr[2].as_f64()?))
         }
         _ => None,
     }).collect()
 }
 
-fn parse_label_values(input: &str) -> Vec<(String, Vec<f64>)> {
+fn parse_label_array(input: &str) -> Vec<(String, Vec<f64>)> {
     let data: Vec<Vec<serde_json::Value>> = serde_json::from_str(input).unwrap_or_default();
     data.into_iter().filter_map(|arr| {
-        if arr.len() < 2 { return None; }
-        let label = arr[0].as_str().map(String::from)?;
-        let vals: Vec<f64> = arr[1].as_array()?
-            .iter().filter_map(|v| v.as_f64()).collect();
-        Some((label, vals))
+        Some((arr.get(0)?.as_str()?.into(), arr.get(1)?.as_array()?.iter().filter_map(|v| v.as_f64()).collect()))
     }).collect()
 }
 
 fn parse_label_bools(input: &str) -> Vec<(String, Vec<bool>)> {
     let data: Vec<Vec<serde_json::Value>> = serde_json::from_str(input).unwrap_or_default();
     data.into_iter().filter_map(|arr| {
-        if arr.len() < 2 { return None; }
-        let label = arr[0].as_str().map(String::from)?;
-        let vals: Vec<bool> = arr[1].as_array()?
-            .iter().filter_map(|v| v.as_bool()).collect();
-        Some((label, vals))
+        Some((arr.get(0)?.as_str()?.into(), arr.get(1)?.as_array()?.iter().filter_map(|v| v.as_bool()).collect()))
     }).collect()
+}
+
+// converters: owned -> borrowed refs for library calls
+fn as_labeled_refs(d: &[(String, f64)]) -> Vec<(&str, f64)> {
+    d.iter().map(|(l, v)| (l.as_str(), *v)).collect()
+}
+
+fn as_triple_refs(d: &[(String, f64, f64)]) -> Vec<(&str, f64, f64)> {
+    d.iter().map(|(l, a, b)| (l.as_str(), *a, *b)).collect()
+}
+
+fn as_array_refs(d: &[(String, Vec<f64>)]) -> Vec<(&str, &[f64])> {
+    d.iter().map(|(l, v)| (l.as_str(), v.as_slice())).collect()
+}
+
+fn as_bools_refs(d: &[(String, Vec<bool>)]) -> Vec<(&str, &[bool])> {
+    d.iter().map(|(l, v)| (l.as_str(), v.as_slice())).collect()
+}
+
+fn as_str_refs(v: &[String]) -> Vec<&str> {
+    v.iter().map(|s| s.as_str()).collect()
+}
+
+fn as_str_rows(v: &[Vec<String>]) -> Vec<Vec<&str>> {
+    v.iter().map(|r| r.iter().map(|s| s.as_str()).collect()).collect()
 }
 
 fn parse_floats(input: &str) -> Vec<f64> {
@@ -339,127 +387,85 @@ fn parse_range(s: &str) -> Option<(f64, f64)> {
     }
 }
 
+fn parse_csv(s: &str) -> Vec<&str> {
+    s.split(',').map(|x| x.trim()).collect()
+}
+
+fn resolve_size(width: Option<usize>, height: Option<usize>, dw: usize, dh: usize) -> Option<(usize, usize)> {
+    match (width, height) {
+        (Some(w), Some(h)) => Some((w, h)),
+        (Some(w), None) => Some((w, dh)),
+        (None, Some(h)) => Some((dw, h)),
+        _ => None,
+    }
+}
+
 fn main() {
     let cli = Cli::parse();
     let input = read_stdin();
 
     let output = match cli.command {
-        Command::Bar { width } => {
-            let data = parse_label_value(&input);
-            let refs: Vec<(&str, f64)> = data.iter().map(|(l, v)| (l.as_str(), *v)).collect();
-            bar(&refs, width)
+        Command::Bar { width, decimals } => {
+            let d = parse_labeled(&input);
+            bar(&as_labeled_refs(&d), width, decimals)
         }
-
-        Command::Rank { baseline, width } => {
-            let data = parse_label_value(&input);
-            let refs: Vec<(&str, f64)> = data.iter().map(|(l, v)| (l.as_str(), *v)).collect();
-            rank(&refs, baseline, width)
+        Command::Rank { baseline, width, decimals } => {
+            let d = parse_labeled(&input);
+            rank(&as_labeled_refs(&d), baseline, width, decimals)
         }
-
-        Command::Diverge { width } => {
-            let data = parse_label_value(&input);
-            let refs: Vec<(&str, f64)> = data.iter().map(|(l, v)| (l.as_str(), *v)).collect();
-            diverge(&refs, width)
+        Command::Diverge { width, decimals } => {
+            let d = parse_labeled(&input);
+            diverge(&as_labeled_refs(&d), width, decimals)
         }
-
-        Command::Dual { labels, width } => {
-            let data = parse_triple(&input);
-            let refs: Vec<(&str, f64, f64)> = data.iter().map(|(l, a, b)| (l.as_str(), *a, *b)).collect();
-            let lbls = labels.map(|s| parse_labels(&s));
-            let lbls_ref = lbls.as_ref().map(|(a, b)| (a.as_str(), b.as_str()));
-            dual(&refs, lbls_ref, width)
+        Command::Dual { labels, width, decimals } => {
+            let d = parse_triple(&input);
+            let l = labels.map(|s| parse_labels(&s));
+            dual(&as_triple_refs(&d), l.as_ref().map(|(a, b)| (a.as_str(), b.as_str())), width, decimals)
         }
-
-        Command::Stack { legend, width } => {
-            let data = parse_label_values(&input);
-            let refs: Vec<(&str, &[f64])> = data.iter().map(|(l, v)| (l.as_str(), v.as_slice())).collect();
-            let leg: Option<Vec<&str>> = legend.as_ref().map(|s| s.split(',').map(|x| x.trim()).collect());
-            let leg_ref: Option<&[&str]> = leg.as_ref().map(|v| v.as_slice());
-            stack(&refs, leg_ref, width)
+        Command::Stack { legend, width, decimals } => {
+            let d = parse_label_array(&input);
+            let l: Option<Vec<&str>> = legend.as_ref().map(|s| parse_csv(s));
+            stack(&as_array_refs(&d), l.as_ref().map(|v| v.as_slice()), width, decimals)
         }
-
-        Command::Dot { range, width } => {
-            let data = parse_label_value(&input);
-            let refs: Vec<(&str, f64)> = data.iter().map(|(l, v)| (l.as_str(), *v)).collect();
-            let r = range.and_then(|s| parse_range(&s));
-            dot(&refs, r, width)
+        Command::Dot { range, width, decimals } => {
+            let d = parse_labeled(&input);
+            dot(&as_labeled_refs(&d), range.and_then(|s| parse_range(&s)), width, decimals)
         }
-
-        Command::Dist { width } => {
-            let data = parse_floats(&input);
-            dist(&data, width)
+        Command::Dist { width, decimals } => {
+            dist(&parse_floats(&input), width, decimals)
         }
-
         Command::Spark => {
-            let data = parse_floats(&input);
-            spark(&data)
+            spark(&parse_floats(&input))
         }
-
-        Command::Seq => {
-            let data = parse_label_bools(&input);
-            let refs: Vec<(&str, &[bool])> = data.iter().map(|(l, v)| (l.as_str(), v.as_slice())).collect();
-            seq(&refs)
+        Command::Seq { decimals } => {
+            let d = parse_label_bools(&input);
+            seq(&as_bools_refs(&d), decimals)
         }
-
-        Command::Plot { width, height } => {
-            let data = parse_floats(&input);
-            let size = match (width, height) {
-                (Some(w), Some(h)) => Some((w, h)),
-                (Some(w), None) => Some((w, 6)),
-                (None, Some(h)) => Some((36, h)),
-                _ => None,
-            };
-            plot(&data, size)
+        Command::Plot { width, height, decimals } => {
+            plot(&parse_floats(&input), resolve_size(width, height, 36, 6), decimals)
         }
-
-        Command::Scatter { axes, width, height } => {
-            let data = parse_triple(&input);
-            let refs: Vec<(&str, f64, f64)> = data.iter().map(|(l, x, y)| (l.as_str(), *x, *y)).collect();
-            let ax = axes.map(|s| parse_labels(&s));
-            let ax_ref = ax.as_ref().map(|(x, y)| (x.as_str(), y.as_str()));
-            let size = match (width, height) {
-                (Some(w), Some(h)) => Some((w, h)),
-                (Some(w), None) => Some((w, 12)),
-                (None, Some(h)) => Some((40, h)),
-                _ => None,
-            };
-            scatter(&refs, ax_ref, size)
+        Command::Scatter { axes, width, height, decimals } => {
+            let d = parse_triple(&input);
+            let a = axes.map(|s| parse_labels(&s));
+            scatter(&as_triple_refs(&d), a.as_ref().map(|(x, y)| (x.as_str(), y.as_str())), resolve_size(width, height, 40, 12), decimals)
         }
-
-        Command::Multi { headers, width } => {
-            let data = parse_label_values(&input);
-            let refs: Vec<(&str, &[f64])> = data.iter().map(|(l, v)| (l.as_str(), v.as_slice())).collect();
-            let h: Option<Vec<&str>> = headers.as_ref().map(|s| s.split(',').map(|x| x.trim()).collect());
-            let h_ref: Option<&[&str]> = h.as_ref().map(|v| v.as_slice());
-            multi(&refs, h_ref, width)
+        Command::Multi { headers, width, decimals } => {
+            let d = parse_label_array(&input);
+            let h: Option<Vec<&str>> = headers.as_ref().map(|s| parse_csv(s));
+            multi(&as_array_refs(&d), h.as_ref().map(|v| v.as_slice()), width, decimals)
         }
-
-        Command::Heat => {
-            let h: HeatInput = serde_json::from_str(&input).unwrap_or(HeatInput {
-                data: vec![],
-                rows: None,
-                cols: None,
-            });
-            let rows_ref: Option<Vec<&str>> = h.rows.as_ref().map(|v| v.iter().map(|s| s.as_str()).collect());
-            let cols_ref: Option<Vec<&str>> = h.cols.as_ref().map(|v| v.iter().map(|s| s.as_str()).collect());
-            heat(&h.data, rows_ref.as_ref().map(|v| v.as_slice()), cols_ref.as_ref().map(|v| v.as_slice()))
+        Command::Heat { width } => {
+            let h: HeatInput = serde_json::from_str(&input).unwrap_or_default();
+            let r = h.rows.as_ref().map(|v| as_str_refs(v));
+            let c = h.cols.as_ref().map(|v| as_str_refs(v));
+            heat(&h.data, r.as_deref(), c.as_deref(), width)
         }
-
         Command::Table => {
-            let t: TableInput = serde_json::from_str(&input).unwrap_or(TableInput {
-                headers: vec![],
-                rows: vec![],
-            });
-            let h_ref: Vec<&str> = t.headers.iter().map(|s| s.as_str()).collect();
-            let r_ref: Vec<Vec<&str>> = t.rows.iter().map(|r| r.iter().map(|s| s.as_str()).collect()).collect();
-            table(&h_ref, &r_ref)
+            let t: TableInput = serde_json::from_str(&input).unwrap_or_default();
+            table(&as_str_refs(&t.headers), &as_str_rows(&t.rows))
         }
-
-        Command::Profile { width } => {
-            let p: ProfileInput = serde_json::from_str(&input).unwrap_or(ProfileInput {
-                name: String::new(),
-                metrics: vec![],
-            });
+        Command::Profile { width, decimals } => {
+            let p: ProfileInput = serde_json::from_str(&input).unwrap_or_default();
             let metrics: Vec<(String, f64, f64, f64)> = p.metrics.into_iter().filter_map(|arr| {
                 if arr.len() < 4 { return None; }
                 let l = arr[0].as_str().map(String::from)?;
@@ -469,25 +475,24 @@ fn main() {
                 Some((l, v, lo, hi))
             }).collect();
             let refs: Vec<(&str, f64, f64, f64)> = metrics.iter().map(|(l, v, lo, hi)| (l.as_str(), *v, *lo, *hi)).collect();
-            profile(&p.name, &refs, width)
+            profile(&p.name, &refs, width, decimals)
         }
-
         Command::Gauge { width } => {
+            let w = width.unwrap_or(20);
             let g: GaugeInput = serde_json::from_str(&input).unwrap_or(GaugeInput::Array(vec![]));
             match g {
-                GaugeInput::Object { value, max } => gauge(value, max, width),
-                GaugeInput::Array(arr) if arr.len() >= 2 => gauge(arr[0], arr[1], width),
+                GaugeInput::Object { value, max } => gauge(value, max, w),
+                GaugeInput::Array(arr) if arr.len() >= 2 => gauge(arr[0], arr[1], w),
                 _ => String::new(),
             }
         }
-
-        Command::Cmp { labels } => {
+        Command::Cmp { labels, decimals } => {
             let c: CmpInput = serde_json::from_str(&input).unwrap_or(CmpInput::Array(vec![]));
             let lbls = labels.map(|s| parse_labels(&s));
             let lbls_ref = lbls.as_ref().map(|(a, b)| (a.as_str(), b.as_str()));
             match c {
-                CmpInput::Object { a, b } => cmp(a, b, lbls_ref),
-                CmpInput::Array(arr) if arr.len() >= 2 => cmp(arr[0], arr[1], lbls_ref),
+                CmpInput::Object { a, b } => cmp(a, b, lbls_ref, decimals),
+                CmpInput::Array(arr) if arr.len() >= 2 => cmp(arr[0], arr[1], lbls_ref, decimals),
                 _ => String::new(),
             }
         }
